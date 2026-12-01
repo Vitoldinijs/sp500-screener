@@ -1,0 +1,2 @@
+run_time,data_date,universe_size,eligible_count,candidate,av_verdict,av_reason,av_calls,price_provider,fundamentals_asof,state_version,equity,cash,positions
+2026-12-01 11:17 UTC,2026-11-30,3096,1208,ALX,unverified,not attempted,0,yfinance,2026-11-22,2,10000.0,10000.0,0
