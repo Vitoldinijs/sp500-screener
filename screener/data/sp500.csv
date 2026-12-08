@@ -13,7 +13,6 @@ ADP,Automatic Data Processing,Industrials,Human Resource & Employment Services,1
 ADSK,Autodesk,Information Technology,Application Software,1989-12-01
 AEE,Ameren,Utilities,Multi-Utilities,1991-09-19
 AEP,American Electric Power,Utilities,Electric Utilities,1957-03-04
-AES,AES Corporation,Utilities,Independent Power Producers & Energy Traders,1998-10-02
 AFL,Aflac,Financials,Life & Health Insurance,1999-05-28
 AIG,American International Group,Financials,Multi-line Insurance,1980-03-31
 AIZ,Assurant,Financials,Multi-line Insurance,2007-04-10
@@ -389,6 +388,7 @@ REG,Regency Centers,Real Estate,Retail REITs,2017-03-02
 REGN,Regeneron Pharmaceuticals,Health Care,Biotechnology,2013-05-01
 RF,Regions Financial Corporation,Financials,Regional Banks,1998-08-28
 RJF,Raymond James Financial,Financials,Investment Banking & Brokerage,2017-03-20
+RKT,Rocket Companies,Financials,Commercial & Residential Mortgage Finance,2026-12-04
 RL,Ralph Lauren Corporation,Consumer Discretionary,"Apparel, Accessories & Luxury Goods",2007-02-02
 RMD,ResMed,Health Care,Health Care Equipment,2017-07-26
 ROK,Rockwell Automation,Industrials,Electrical Components & Equipment,2000-03-12
@@ -406,6 +406,7 @@ SJM,J.M. Smucker Company (The),Consumer Staples,Packaged Foods & Meats,2008-11-0
 SKYD,Skydance,Communication Services,Movies & Entertainment,1994-09-30
 SLB,Schlumberger,Energy,Oil & Gas Equipment & Services,1957-03-04
 SMCI,Supermicro,Information Technology,"Technology Hardware, Storage & Peripherals",2024-03-18
+SN,SharkNinja,Consumer Discretionary,Household Appliances,2026-12-02
 SNA,Snap-on,Industrials,Industrial Machinery & Supplies & Components,1982-09-30
 SNDK,Sandisk,Information Technology,"Technology Hardware, Storage & Peripherals",2025-11-28
 SNPS,Synopsys,Information Technology,Application Software,2017-03-16
@@ -428,7 +429,6 @@ SYY,Sysco,Consumer Staples,Food Distributors,1986-12-31
 T,AT&T,Communication Services,Integrated Telecommunication Services,1983-11-30
 TDG,TransDigm Group,Industrials,Aerospace & Defense,2016-06-03
 TDY,Teledyne Technologies,Information Technology,Electronic Equipment & Instruments,2020-06-22
-TECH,Bio-Techne,Health Care,Life Sciences Tools & Services,2021-08-30
 TEL,TE Connectivity,Information Technology,Electronic Manufacturing Services,2011-10-17
 TER,Teradyne,Information Technology,Semiconductor Materials & Equipment,2020-09-21
 TFC,Truist Financial,Financials,Diversified Banks,1997-12-04
