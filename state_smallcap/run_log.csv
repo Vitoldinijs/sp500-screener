@@ -6,3 +6,4 @@ run_time,data_date,universe_size,eligible_count,candidate,av_verdict,av_reason,a
 2026-12-05 03:55 UTC,2026-12-04,3096,1211,RNG,unverified,not attempted,0,yfinance,2026-11-22,2,10060.05,2513.65,3
 2026-12-08 07:57 UTC,2026-12-07,3123,1201,SLDE,unverified,not attempted,0,yfinance,2026-11-29,2,10090.28,2513.65,3
 2026-12-09 07:16 UTC,2026-12-08,3123,1200,SLDE,unverified,not attempted,0,yfinance,2026-11-29,2,10038.91,2513.65,3
+2026-12-10 10:54 UTC,2026-12-09,3123,1205,NLST,unverified,not attempted,0,yfinance,2026-11-29,2,9995.37,2513.65,3
