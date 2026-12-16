@@ -10,3 +10,4 @@ run_time,data_date,universe_size,eligible_count,candidate,av_verdict,av_reason,a
 2026-12-11 11:50 UTC,2026-12-10,3123,1201,CXW,unverified,not attempted,0,yfinance,2026-11-29,2,10014.31,2513.65,3
 2026-12-12 12:04 UTC,2026-12-11,3123,1200,CXW,unverified,not attempted,0,yfinance,2026-11-29,2,9782.61,3938.59,3
 2026-12-15 16:19 UTC,2026-12-15,3090,1182,CXW,unverified,not attempted,0,yfinance,2026-12-06,2,9683.05,3938.59,3
+2026-12-16 10:01 UTC,2026-12-15,3090,1182,CXW,unverified,not attempted,0,yfinance,2026-12-06,2,9683.05,3938.59,3
