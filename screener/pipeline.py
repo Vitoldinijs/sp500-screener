@@ -49,6 +49,36 @@ def _load_csv(path: Path) -> pd.DataFrame:
 # ---------------------------------------------------------------------------
 # DAILY
 # ---------------------------------------------------------------------------
+# A date counts as a session only once this share of the names that had a
+# bar on the previous date also have one on it (and the benchmark does).
+MIN_SESSION_COVERAGE = 0.80
+
+
+def _trim_incomplete_tail(cfg, close_wide, open_wide, volume_wide):
+    """Drop trailing dates whose bar is only partly published."""
+    if close_wide.empty or len(close_wide.index) < 2:
+        return close_wide, open_wide, volume_wide
+    bench = str(cfg.data.get("benchmark", "SPY")).upper()
+    present = close_wide.notna()
+    keep_until = None
+    for i in range(len(close_wide.index) - 1, 0, -1):
+        day, prev = close_wide.index[i], close_wide.index[i - 1]
+        before = present.loc[prev]
+        base = int(before.sum())
+        cover = (int((present.loc[day] & before).sum()) / base) if base else 1.0
+        bench_ok = bench not in close_wide.columns or bool(present.at[day, bench])
+        if cover >= MIN_SESSION_COVERAGE and bench_ok:
+            keep_until = day
+            break
+        _log(f"bar for {day:%Y-%m-%d} incomplete ({cover:.0%} of names"
+             f"{'' if bench_ok else ', benchmark missing'}); "
+             "using the previous session")
+    if keep_until is None or keep_until == close_wide.index[-1]:
+        return close_wide, open_wide, volume_wide
+    clip = lambda f: f.loc[f.index <= keep_until] if not f.empty else f  # noqa: E731
+    return clip(close_wide), clip(open_wide), clip(volume_wide)
+
+
 # Last reported cause of an absent macro block, so a replay logs each
 # distinct reason once instead of once per simulated session.
 _LAST_MACRO_REASON: str | None = None
@@ -101,6 +131,18 @@ def run_daily(cfg: Config, allow_network: bool = True,
         close_wide = close_wide.loc[close_wide.index <= clip]
         open_wide = open_wide.loc[open_wide.index <= clip]
         volume_wide = volume_wide.loc[volume_wide.index <= clip]
+    # The session is the latest date whose bar is actually complete — not
+    # simply the latest date any ticker has. On 2026-12-17 Yahoo had served
+    # that day's bar for only part of the small-cap universe when the job
+    # ran: the date was taken as a session anyway, holdings without a bar
+    # were marked at stale prices, the benchmark came through empty, and the
+    # date was then recorded as processed, so the full bar arriving later
+    # could never be applied. A date now counts only once the benchmark has
+    # it and most names that traded the day before have it too; until then
+    # the run works from the last complete date and picks the new one up
+    # next time.
+    close_wide, open_wide, volume_wide = _trim_incomplete_tail(
+        cfg, close_wide, open_wide, volume_wide)
     data_date = close_wide.index.max()
     _log(f"prices through {data_date:%Y-%m-%d} ({len(close_wide.columns)} tickers)")
 

@@ -2398,6 +2398,28 @@ def test_ledger_still_dedupes_a_rerun_session_with_the_date_cache():
     assert not back.duplicated(subset=["data_date", "ticker"]).any()
 
 
+def test_partly_published_bar_is_not_taken_as_a_session():
+    """2026-12-17: Yahoo had the day's bar for only some names."""
+    cfg = _cfg()
+    days = pd.bdate_range("2026-12-10", "2026-12-17")
+    names = [f"T{i}" for i in range(20)] + ["SPY"]
+    close = pd.DataFrame(100.0, index=days, columns=names)
+    close.iloc[-1, 3:] = np.nan                    # only 3 of 21 names have 12-17
+    c, o, v = pipeline._trim_incomplete_tail(cfg, close, close.copy(), close.copy())
+    assert c.index.max() == pd.Timestamp("2026-12-16")
+    assert o.index.max() == pd.Timestamp("2026-12-16")
+    # Complete except the benchmark: still not a session.
+    close2 = pd.DataFrame(100.0, index=days, columns=names)
+    close2.loc[days[-1], "SPY"] = np.nan
+    c2, _, _ = pipeline._trim_incomplete_tail(cfg, close2, close2, close2)
+    assert c2.index.max() == pd.Timestamp("2026-12-16")
+    # A few names missing (halts, delistings): still a session.
+    close3 = pd.DataFrame(100.0, index=days, columns=names)
+    close3.iloc[-1, :2] = np.nan
+    c3, _, _ = pipeline._trim_incomplete_tail(cfg, close3, close3, close3)
+    assert c3.index.max() == pd.Timestamp("2026-12-17")
+
+
 def _credit_macro(baa: list[float] | None, hy: list[float] | None):
     """Macro frame carrying either or both credit spreads."""
     rows = []
