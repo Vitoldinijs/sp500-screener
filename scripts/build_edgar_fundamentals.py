@@ -112,7 +112,11 @@ def cik_map(client: SecClient) -> dict[str, int]:
 
 
 def universe_tickers(cfg: Config) -> list[str]:
-    tickers = set(pd.read_csv(cfg.path("universe_csv"))["ticker"].astype(str).str.upper())
+    # dropna before astype(str): a symbol pandas reads as missing ("NA")
+    # would otherwise become the string "nan" — or, without astype, a float
+    # that breaks sorting. See build_smallcap_universe._READS_AS_MISSING.
+    tickers = set(pd.read_csv(cfg.path("universe_csv"))["ticker"]
+                  .dropna().astype(str).str.upper())
     hist = cfg.path("universe_history_csv")
     if hist.exists():
         h = pd.read_csv(hist)

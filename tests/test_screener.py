@@ -3095,6 +3095,61 @@ def test_smallcap_config_runs_the_whole_engine_end_to_end():
     assert panel["block_quality"].notna().any()
 
 
+def test_smallcap_universe_survives_a_nasdaq_outage_and_an_na_ticker():
+    """2026-12-20: Nasdaq timed out, the SEC fallback listed every company,
+    and the ticker NA (read by pandas as missing) broke the next step."""
+    import os
+    from scripts import build_smallcap_universe as bsu
+
+    assert bsu.clean_symbol("NA") is None
+    assert bsu.clean_symbol("NAT") == "NAT"
+
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        import shutil, yaml
+        shutil.copy(ROOT / "config_smallcap.yml", root / "c.yml")
+        cfg = yaml.safe_load(open(root / "c.yml"))
+        # Paths resolve against the repo root unless absolute: point the
+        # copy's files into the temp dir so the real state is untouched.
+        target = root / "universe.csv"
+        cfg["paths"]["universe_csv"] = str(target)
+        cfg["paths"]["state_dir"] = str(root)
+        yaml.safe_dump(cfg, open(root / "c.yml", "w"), sort_keys=False)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        pd.DataFrame({"ticker": ["AAA"], "name": ["A"], "sector": ["Industrials"],
+                      "industry": [""], "date_added": [""]}).to_csv(target, index=False)
+        meta = target.with_name("universe_source.txt")
+
+        def boom(_session):
+            raise TimeoutError("read timed out")
+        calls = []
+
+        def sec(*_a, **_k):
+            calls.append(1)
+            return pd.DataFrame({"ticker": [f"T{i}" for i in range(1200)],
+                                 "name": "x", "sector": "Industrials",
+                                 "industry": "", "market_cap": np.nan})
+        saved = (bsu.from_nasdaq, bsu.from_sec, os.environ.get("SEC_USER_AGENT"))
+        bsu.from_nasdaq, bsu.from_sec = boom, sec
+        os.environ["SEC_USER_AGENT"] = "T t@example.com"
+        try:
+            today = pd.Timestamp.utcnow()
+            meta.write_text(f"nasdaq {today - pd.Timedelta(days=7):%Y-%m-%d}\n")
+            assert bsu.main(["--config", str(root / "c.yml")]) == 0
+            assert len(pd.read_csv(target)) == 1 and not calls, "recent list must be kept"
+
+            meta.write_text(f"nasdaq {today - pd.Timedelta(days=60):%Y-%m-%d}\n")
+            assert bsu.main(["--config", str(root / "c.yml")]) == 0
+            assert len(pd.read_csv(target)) == 1200, "a stale list gives way to SEC"
+            assert meta.read_text().startswith("sec ")
+        finally:
+            bsu.from_nasdaq, bsu.from_sec = saved[0], saved[1]
+            if saved[2] is None:
+                os.environ.pop("SEC_USER_AGENT", None)
+            else:
+                os.environ["SEC_USER_AGENT"] = saved[2]
+
+
 def pytest_raises(exc_type):
     """Tiny stand-in for pytest.raises; the suite also runs without pytest."""
     class _Ctx:

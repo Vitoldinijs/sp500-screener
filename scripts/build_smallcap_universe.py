@@ -55,7 +55,8 @@ SEC_SUBMISSIONS_URL = "https://data.sec.gov/submissions/CIK{cik:010d}.json"
 # Candidate band, wider than the traded band on both sides (see docstring).
 CANDIDATE_MIN_CAP = 150e6
 CANDIDATE_MAX_CAP = 20e9
-MIN_EXPECTED = 1000          # a sane US small/mid list is in the thousands
+MIN_EXPECTED = 1000
+KEEP_NASDAQ_LIST_DAYS = 35   # see main(): a stale Nasdaq list beats the SEC one          # a sane US small/mid list is in the thousands
 
 # Nasdaq's sector names -> the GICS-style names the rest of the system uses
 # (sector caps, sector-neutral scoring, leverage overrides all key on them).
@@ -85,7 +86,18 @@ def clean_symbol(raw: str) -> str | None:
     s = str(raw or "").strip().upper().replace("/", "-").replace(".", "-")
     if "^" in s or "$" in s or not _SYMBOL.match(s):
         return None
+    if s in _READS_AS_MISSING:
+        return None
     return s
+
+
+# Symbols pandas reads back from a CSV as a missing value rather than as
+# text. Nano Labs trades as NA: on 2026-12-20 it arrived as NaN, and the
+# fundamentals build failed sorting a set of tickers that held a float.
+# Every ticker column in the system is read with pandas' defaults, so the
+# one safe place to stop it is here, where it enters. (Nano Labs is far
+# below the $300M floor in any case.)
+_READS_AS_MISSING = {"NA", "NAN", "NULL", "NONE", "N-A"}
 
 
 def is_operating_common(name: str) -> bool:
@@ -140,9 +152,21 @@ def sic_to_sector(sic) -> str:
 def from_nasdaq(session) -> pd.DataFrame:
     rows = []
     for exchange in ("nasdaq", "nyse", "amex"):
-        resp = session.get(NASDAQ_URL.format(exchange=exchange),
-                           headers=NASDAQ_HEADERS, timeout=60)
-        resp.raise_for_status()
+        resp = None
+        for attempt in range(3):
+            # The screener is slow under load and guards against bots; a
+            # read timeout on one try (2026-12-20) is common, not final.
+            try:
+                resp = session.get(NASDAQ_URL.format(exchange=exchange),
+                                   headers=NASDAQ_HEADERS, timeout=120)
+                resp.raise_for_status()
+                break
+            except Exception as exc:  # noqa: BLE001
+                print(f"[universe] Nasdaq {exchange} attempt {attempt + 1}: {exc}",
+                      file=sys.stderr)
+                if attempt == 2:
+                    raise
+                time.sleep(20 * (attempt + 1))
         data = (resp.json() or {}).get("data") or {}
         table = data.get("rows") or (data.get("table") or {}).get("rows") or []
         for r in table:
@@ -226,6 +250,23 @@ def main(argv=None) -> int:
     except Exception as exc:  # noqa: BLE001
         print(f"[universe] Nasdaq screener failed: {exc}", file=sys.stderr)
 
+    # A recent Nasdaq-built list beats a fresh SEC one. The SEC list carries
+    # no market cap, so it is every listed company — twice as many names,
+    # and twice the daily price download — and its SIC-based sectors are
+    # coarser. Membership barely moves in a few weeks, so keep last week's.
+    meta_path = target.with_name("universe_source.txt")
+    if out is None and target.exists() and meta_path.exists():
+        try:
+            kind, built = meta_path.read_text().split()
+            age = (pd.Timestamp.utcnow().tz_localize(None).normalize()
+                   - pd.Timestamp(built)).days
+            if kind == "nasdaq" and age <= KEEP_NASDAQ_LIST_DAYS:
+                print(f"[universe] keeping the Nasdaq list built {built} "
+                      f"({age} days old) rather than the unfiltered SEC list")
+                return 0
+        except (ValueError, OSError):
+            pass
+
     if out is None:
         ua = os.environ.get("SEC_USER_AGENT", "").strip()
         if ua:
@@ -249,6 +290,9 @@ def main(argv=None) -> int:
 
     target.parent.mkdir(parents=True, exist_ok=True)
     out.to_csv(target, index=False)
+    meta_path.write_text(
+        f"{'nasdaq' if source == 'nasdaq screener' else 'sec'} "
+        f"{pd.Timestamp.utcnow():%Y-%m-%d}\n")
     print(f"[universe] {len(out)} candidates from {source} -> {target}")
     print("[universe] by sector: " + ", ".join(
         f"{k} {v}" for k, v in out["sector"].value_counts().items()))
