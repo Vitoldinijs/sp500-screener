@@ -39,7 +39,6 @@ APH,Amphenol,Information Technology,Electronic Components,2008-09-30
 APO,Apollo Global Management,Financials,Asset Management & Custody Banks,2024-12-23
 APP,AppLovin,Communication Services,Advertising,2025-09-22
 APTV,Aptiv,Consumer Discretionary,Automotive Parts & Equipment,2012-12-24
-ARE,Alexandria Real Estate Equities,Real Estate,Office REITs,2017-03-20
 ARES,Ares Management,Financials,Asset Management & Custody Banks,2025-12-11
 ATO,Atmos Energy,Utilities,Gas Utilities,2019-02-15
 AVGO,Broadcom,Information Technology,Semiconductors,2014-05-08
@@ -281,6 +280,7 @@ LIN,Linde plc,Materials,Industrial Gases,1992-07-01
 LITE,Lumentum,Information Technology,Communications Equipment,2026-03-23
 LLY,Lilly (Eli),Health Care,Pharmaceuticals,1970-12-31
 LMT,Lockheed Martin,Industrials,Aerospace & Defense,1957-03-04
+LNG,Cheniere Energy,Energy,Oil & Gas Storage & Transportation,2026-12-21
 LNT,Alliant Energy,Utilities,Electric Utilities,2016-07-01
 LOW,Lowe's,Consumer Discretionary,Home Improvement Retail,1984-02-29
 LRCX,Lam Research,Information Technology,Semiconductor Materials & Equipment,2012-06-29
@@ -307,7 +307,6 @@ MLM,Martin Marietta Materials,Materials,Construction Materials,2014-07-02
 MMM,3M,Industrials,Industrial Conglomerates,1957-03-04
 MNST,Monster Beverage,Consumer Staples,Soft Drinks & Non-alcoholic Beverages,2012-06-28
 MO,Altria,Consumer Staples,Tobacco,1957-03-04
-MOS,Mosaic Company (The),Materials,Fertilizers & Agricultural Chemicals,2011-09-26
 MPC,Marathon Petroleum,Energy,Oil & Gas Refining & Marketing,2011-07-01
 MPWR,Monolithic Power Systems,Information Technology,Semiconductors,2021-02-12
 MRK,Merck & Co.,Health Care,Pharmaceuticals,1957-03-04
@@ -391,6 +390,7 @@ RJF,Raymond James Financial,Financials,Investment Banking & Brokerage,2017-03-20
 RKT,Rocket Companies,Financials,Commercial & Residential Mortgage Finance,2026-12-04
 RL,Ralph Lauren Corporation,Consumer Discretionary,"Apparel, Accessories & Luxury Goods",2007-02-02
 RMD,ResMed,Health Care,Health Care Equipment,2017-07-26
+ROIV,Roivant Sciences,Health Care,Biotechnology,2026-12-21
 ROK,Rockwell Automation,Industrials,Electrical Components & Equipment,2000-03-12
 ROL,"Rollins, Inc.",Industrials,Environmental & Facilities Services,2018-10-01
 ROP,Roper Technologies,Information Technology,Electronic Equipment & Instruments,2009-12-23
