@@ -92,3 +92,4 @@ run_time,data_date,universe_size,eligible_count,candidate,av_verdict,av_reason,a
 2026-12-25 02:38 UTC,2026-12-24,503,472,UDR,confirmed,price confirmed; OVERVIEW unavailable,2,yfinance,2026-12-20,2,9613.54,1950.56,8
 2026-12-26 02:23 UTC,2026-12-24,503,472,UDR,confirmed,price confirmed; OVERVIEW unavailable,2,yfinance,2026-12-20,2,9613.54,1950.56,8
 2026-12-29 04:14 UTC,2026-12-28,503,474,UDR,confirmed,price confirmed; OVERVIEW unavailable,2,yfinance,2026-12-27,2,9723.4,1840.77,8
+2026-12-30 02:44 UTC,2026-12-29,503,474,UDR,confirmed,price confirmed; OVERVIEW unavailable,2,yfinance,2026-12-27,2,9705.63,1770.38,8
