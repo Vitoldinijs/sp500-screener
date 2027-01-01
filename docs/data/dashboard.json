@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T02:47:22+00:00",
+  "generated_at": "2027-01-01T15:30:48+00:00",
   "meta": {
     "run_time": "2027-01-01 02:47 UTC",
     "data_date": "2026-12-31",
@@ -1141,6 +1141,21 @@
     "enabled": true,
     "mode": "lifecycle",
     "recent_decisions": [
+      {
+        "run_date": "2027-01-01",
+        "mode": "lifecycle",
+        "decision": "skipped",
+        "reason": "no new eligible closed trades since the previous monthly review",
+        "weights_before": "{\"earnings\": 0.11, \"growth\": 0.09, \"macro\": 0.08, \"momentum\": 0.28, \"quality\": 0.14, \"risk\": 0.06, \"technical\": 0.08, \"value\": 0.16}",
+        "weights_after": "{\"earnings\": 0.11, \"growth\": 0.09, \"macro\": 0.08, \"momentum\": 0.28, \"quality\": 0.14, \"risk\": 0.06, \"technical\": 0.08, \"value\": 0.16}",
+        "sample_key": "0|none|none|none",
+        "eligible_trades": 0,
+        "training_n": 0,
+        "validation_n": 0,
+        "validation_cutoff": null,
+        "latest_exit_date": null,
+        "logged_at": "2027-01-01T15:30:47"
+      },
       {
         "run_date": "2026-12-02",
         "mode": "lifecycle",
